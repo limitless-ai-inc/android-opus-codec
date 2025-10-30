@@ -27,6 +27,7 @@ $(CELT_SOURCES) $(SILK_SOURCES) $(OPUS_SOURCES)
 
 #These are not needed when compiling static libraries, but I will keep in case you want to build dynamic ones.
 LOCAL_LDLIBS        := -lm -llog
+LOCAL_LDFLAGS       := -Wl,-z,max-page-size=16384
 
 LOCAL_C_INCLUDES    := \
 $(LOCAL_PATH)/include \
@@ -55,15 +56,21 @@ LOCAL_PATH			:= $(ROOT)/libopusenc
 LOCAL_MODULE        := opusenc
 
 LOCAL_SRC_FILES := \
-	$(addprefix ../, $(shell cd $(LOCAL_PATH)/../; \
-	find $(LOCAL_PATH)/src -type f -name '*.c'))
+	src/ogg_packer.c \
+	src/opus_header.c \
+	src/opusenc.c \
+	src/picture.c \
+	src/resample.c \
+	src/unicode_support.c
 
 # LOCAL_LDLIBS        += -llog -lOpenSLES  -logg -lopus -L$(LOCAL_PATH)/lib
 LOCAL_C_INCLUDES    := \
 $(ROOT)/include \
-$(LOCAL_PATH)/include
+$(LOCAL_PATH)/include \
+$(LOCAL_PATH)/src
 
 LOCAL_CFLAGS        := -DNULL=0 -DSOCKLEN_T=socklen_t -DLOCALE_NOT_USED -D_LARGEFILE_SOURCE=1 -D_FILE_OFFSET_BITS=64
+LOCAL_CFLAGS        += -DOUTSIDE_SPEEX -DRANDOM_PREFIX=opusenc
 LOCAL_CFLAGS        += -Drestrict='' -D__EMX__ -DOPUS_BUILD -DFIXED_POINT=1 -DUSE_ALLOCA -DHAVE_LRINT -DHAVE_LRINTF -O3 -fno-math-errno
 LOCAL_CFLAGS 		+= -DNDEBUG
 LOCAL_CFLAGS 		+= -O3
@@ -76,6 +83,7 @@ LOCAL_CPPFLAGS      := -DBSD=1
 LOCAL_CPPFLAGS      += -ffast-math -O3 -funroll-loops
 
 LOCAL_STATIC_LIBRARIES := opus
+LOCAL_LDFLAGS       := -Wl,-z,max-page-size=16384
 
 LOCAL_EXPORT_C_INCLUDES := $(LOCAL_PATH)/include
 
