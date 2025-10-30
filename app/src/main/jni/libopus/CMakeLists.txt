@@ -1,5 +1,9 @@
 cmake_minimum_required(VERSION 3.1)
 
+# Add 16KB page size support for Android 15+
+# This ensures shared libraries are aligned to 16KB page boundaries
+set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-z,max-page-size=16384")
+
 include(opus_functions.cmake)
 
 get_library_version(OPUS_LIBRARY_VERSION OPUS_LIBRARY_VERSION_MAJOR)
