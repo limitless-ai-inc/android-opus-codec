@@ -1,5 +1,75 @@
 # android-opus-codec
+
 Android wrapper around [libopus 1.3.1](https://opus-codec.org/release/stable/2019/04/12/libopus-1_3_1.html) written on C++ and Kotlin.
+
+## 🎯 Limitless Fork - 16KB Page Size Support
+
+This is a fork of [theeasiestway/android-opus-codec](https://github.com/theeasiestway/android-opus-codec) with **Android 15+ compatibility** for devices using 16KB memory pages.
+
+### What's Different?
+
+**Branch: `feat/16kb-page-size-support`**
+
+- ✅ All native libraries compiled with `-Wl,-z,max-page-size=16384` linker flag
+- ✅ Automated `compileOpusLibraries` Gradle task for building from source
+- ✅ Fixed-point mode compilation for optimal mobile performance
+- ✅ Custom `fixed_generic.h` shim for libopusenc compatibility
+- ✅ Precompiled binaries removed (all libraries built fresh with correct alignment)
+- ✅ Updated to target Android API 33 with flexible page size support
+
+### Why This Fork?
+
+Starting **November 1, 2025**, Google Play requires all apps targeting Android 15+ to support 16KB page sizes. The original library's precompiled binaries use 4KB alignment and will fail this requirement. This fork compiles all libraries from source with proper 16KB alignment.
+
+### Integration
+
+Add to your project's `settings.gradle`:
+
+```groovy
+// Clone opus library with 16KB page size support
+def opusDir = new File(rootDir, 'opus')
+def opusRepoUrl = 'https://github.com/limitless-ai-inc/android-opus-codec.git'
+def opusBranch = 'feat/16kb-page-size-support'
+
+if (!opusDir.exists()) {
+    println "Cloning opus library with 16KB support..."
+    def cloneResult = "git clone -b ${opusBranch} ${opusRepoUrl} ${opusDir.absolutePath}".execute()
+    cloneResult.waitFor()
+    if (cloneResult.exitValue() != 0) {
+        throw new GradleException("Failed to clone opus library: ${cloneResult.err.text}")
+    }
+}
+
+include ':opus'
+project(':opus').projectDir = new File(rootDir, 'opus/opus')
+```
+
+Then add the dependency in your `app/build.gradle`:
+
+```groovy
+dependencies {
+    implementation project(':opus')
+}
+```
+
+**That's it!** The libraries will automatically compile with 16KB page size support during your build.
+
+### Requirements
+
+- Android NDK 27.1.12297006 (or compatible version with 16KB support)
+- Gradle 7.0+
+- Android API 33+ (for flexible page size support)
+
+### Verification
+
+You can verify the libraries have correct 16KB alignment using:
+
+```bash
+llvm-readelf -l path/to/libopus.so | grep LOAD
+# Should show alignment of 0x4000 (16KB)
+```
+
+---
 
 ## Supported features:
 1. Encoding PCM audio into Opus.
@@ -63,12 +133,9 @@ codec.decoderRelease()
 - **app** - here you can find a sample app that demonsrates ecoding, decoding and converting procedures by capturing an audio from device's mic and play it from a loud speaker. I recommend to check this app using a headphones, otherwise there may be echo in a hight levels of volume.
 - **opus** - here you can find a C++ class that interacts with [libopus 1.3.1](https://opus-codec.org/release/stable/2019/04/12/libopus-1_3_1.html) and JNI wrapper for interacting with it from Java/Kotlin layer.
 
-#### Compiled library:
-- **opus.aar** - it's a compiled library of **opus** module that mentioned above, it placed in a root directory of the project, you can easily add it to your project using gradle dependencies. First you have to place **opus.aar** in the libs folder of your project and then add to your build.gradle the following:
-````groovy
-dependencies {
-    api fileTree(dir: 'libs', include: '*.jar')       // this line is necessary in order to allow gradle to take opus.aar from "libs" dir
-    api files('libs/opus.aar')                        // dependency for opus.aar library
-    ...                                               // other dependencies
-}
-````
+#### Integration Method:
+
+**This fork uses source integration** instead of precompiled AAR to ensure proper 16KB page alignment. When you include the `:opus` module in your project, Gradle will automatically compile the native libraries with correct alignment during your build.
+
+**Original AAR approach (not recommended for Android 15+):**
+- **opus.aar** - The original project provides a precompiled AAR with 4KB aligned binaries. This will **not work** on Android 15+ devices with 16KB pages. Use the source integration method above instead.
